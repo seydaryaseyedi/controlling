@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیریت سایت‌ها و کدهای VIP کوچینگ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vazirmatn Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .font-mono-ltr {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-100 antialiased flex flex-col min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#0b1120]/95 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#10b981]/15 border border-[#10b981]/30 flex items-center justify-center text-[#10b981] shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">مدیریت سایت‌ها و کدهای VIP کوچینگ</h1>
+          <p class="text-xs text-slate-400 mt-0.5">ذخیره‌سازی ۱۰۰٪ محلی در حافظه مرورگر (بدون اتصال خارجی)</p>
+        </div>
+      </div>
+
+      <!-- Top Navigation Tabs -->
+      <nav class="flex items-center gap-2 bg-[#0f172a] p-1.5 rounded-2xl border border-slate-800">
+        <button id="tabBtnSites" type="button" onclick="switchTab('sites')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#10b981] text-slate-950 transition cursor-pointer">
+          سایت‌ها
+        </button>
+        <button id="tabBtnCodes" type="button" onclick="switchTab('codes')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-[#1e293b] transition cursor-pointer">
+          مدیریت کدهای VIP
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- TAB 1: Sites (Active by default) -->
+    <section id="tabSites" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0f172a] border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">لینک سایت‌های کوچینگ</h2>
+          <p class="text-xs text-slate-400 mt-0.5">کپی سریع لینک‌ها برای ارسال به شاگردان (ذخیره در <span class="font-mono-ltr text-slate-300">coach_sites_list_v2</span>)</p>
+        </div>
+        <button type="button" onclick="openSiteModal()"
+          class="px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-lg shadow-[#10b981]/20 flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>افزودن سایت</span>
+        </button>
+      </div>
+
+      <div id="sitesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: VIP Codes Manager -->
+    <section id="tabCodes" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">مدیریت کدهای VIP</h2>
+          <p class="text-xs text-slate-400 mt-0.5">ذخیره محلی در مرورگر (<span class="font-mono-ltr text-slate-300">coach_vip_codes_v2</span>)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openAddModal()"
+            class="px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-lg shadow-[#10b981]/20 flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>افزودن کد جدید</span>
+          </button>
+          <button type="button" onclick="resetToDefaultCsv()"
+            class="px-3 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+            بازنشانی ۱۰۰ کد
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400 font-bold">کل کدها</p>
+            <p id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-1 font-mono-ltr">100</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+            </svg>
+          </div>
+        </div>
+        <div class="bg-[#0f172a] border border-[#10b981]/30 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-[#10b981] font-bold">استفاده‌نشده</p>
+            <p id="statUnused" class="text-2xl sm:text-3xl font-extrabold text-[#10b981] mt-1 font-mono-ltr">98</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-[#10b981]/15 border border-[#10b981]/30 flex items-center justify-center text-[#10b981]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="bg-[#0f172a] border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-amber-300 font-bold">استفاده‌شده</p>
+            <p id="statUsed" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1 font-mono-ltr">2</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar: Filters, Search & Export Actions -->
+      <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-4 space-y-4 shadow-lg shadow-black/20">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="filterAll" type="button" onclick="setFilter('all')"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-[#10b981] text-slate-950 transition cursor-pointer">
+              همه
+            </button>
+            <button id="filterUnused" type="button" onclick="setFilter('unused')"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e293b] text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">
+              استفاده‌نشده
+            </button>
+            <button id="filterUsed" type="button" onclick="setFilter('used')"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e293b] text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">
+              استفاده‌شده
+            </button>
+          </div>
+
+          <!-- Search -->
+          <div class="relative flex-1 lg:max-w-sm">
+            <input id="searchInput" type="text" oninput="renderTable()" placeholder="جستجو بر اساس کد، نام شاگرد یا توضیحات..."
+              class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl pl-3 pr-9 py-2 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-800/80">
+          <button type="button" onclick="copyUnusedCodes()"
+            class="px-4 py-2 rounded-xl bg-[#10b981]/15 hover:bg-[#10b981]/25 text-[#10b981] border border-[#10b981]/30 text-xs font-bold transition cursor-pointer">
+            کپی کل کدهای استفاده‌نشده
+          </button>
+          <button type="button" onclick="downloadCsv()"
+            class="px-4 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-sky-300 border border-sky-500/30 text-xs font-bold transition cursor-pointer">
+            دانلود CSV
+          </button>
+          <button type="button" onclick="copyUpdatedCsv()"
+            class="px-4 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition cursor-pointer">
+            کپی CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Codes Table -->
+      <div class="bg-[#0f172a] border border-slate-800 rounded-2xl overflow-hidden shadow-xl shadow-black/25">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead class="bg-[#1e293b]/90 text-slate-300 text-xs font-bold border-b border-slate-800">
+              <tr>
+                <th class="py-3.5 px-3 whitespace-nowrap text-center">شماره</th>
+                <th class="py-3.5 px-3 whitespace-nowrap">کد</th>
+                <th class="py-3.5 px-3 whitespace-nowrap">وضعیت</th>
+                <th class="py-3.5 px-3 min-w-[140px]">نام شاگرد</th>
+                <th class="py-3.5 px-3 min-w-[125px]">تاریخ اولین ورود</th>
+                <th class="py-3.5 px-3 min-w-[125px]">تاریخ انقضا</th>
+                <th class="py-3.5 px-3 min-w-[180px]">پلن / توضیحات</th>
+                <th class="py-3.5 px-3 text-center whitespace-nowrap">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="codesTableBody" class="divide-y divide-slate-800/80">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden py-12 px-4 text-center text-slate-400 text-sm">
+          هیچ کدی با فیلتر یا جستجوی فعلی پیدا نشد.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Site Modal -->
+  <div id="siteModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="siteModalTitle" class="text-base font-extrabold text-white">افزودن سایت</h2>
+        <button type="button" onclick="closeSiteModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">نام سایت</label>
+          <input id="siteNameInput" type="text" placeholder="مثال: پنل جامع کوچینگ"
+            class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">آدرس اینترنتی (URL)</label>
+          <input id="siteUrlInput" type="url" placeholder="https://..."
+            class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl px-3.5 py-2.5 text-sm text-white font-mono-ltr outline-none" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeSiteModal()"
+          class="px-4 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+          انصراف
+        </button>
+        <button type="button" onclick="submitSiteForm()"
+          class="px-5 py-2 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+          ذخیره سایت
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Code Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-white">افزودن کد VIP جدید</h2>
+        <button type="button" onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">کد دسترسی (مثال: VIP-9999)</label>
+          <input id="newCodeInput" type="text" placeholder="VIP-9999"
+            class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl px-3.5 py-2.5 text-sm text-white font-mono-ltr outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">دسته</label>
+            <input id="newCategoryInput" type="text" placeholder="VIP"
+              class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">پلن</label>
+            <input id="newPlanInput" type="text" placeholder="۳ ماهه"
+              class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">نام شاگرد (اختیاری)</label>
+          <input id="newStudentInput" type="text" placeholder="نام و نام خانوادگی"
+            class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">توضیحات (اختیاری)</label>
+          <input id="newNotesInput" type="text" placeholder="توضیحات..."
+            class="w-full bg-[#1e293b] border border-slate-700 focus:border-[#10b981] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAddModal()"
+          class="px-4 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+          انصراف
+        </button>
+        <button type="button" onclick="submitNewCode()"
+          class="px-5 py-2 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+          ذخیره کد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md"></div>
+
+  <script>
+    const STORAGE_KEY = 'coach_vip_codes_v2';
+    const SITES_STORAGE_KEY = 'coach_sites_list_v2';
+
+    const DEFAULT_SITES = [
+      {
+        id: 'full-panel',
+        name: 'پنل جامع کوچینگ',
+        url: 'https://seydaryaseyedi.github.io/full-panel/'
+      },
+      {
+        id: 'new-macro-tracker',
+        name: 'کالری‌شمار و ماکروترکر جدید',
+        url: 'https://seydaryaseyedi.github.io/new-macro-tracker/'
+      }
+    ];
+
+    let sites = [];
+    let editingSiteId = null;
+
+    function loadSites() {
+      try {
+        const raw = localStorage.getItem(SITES_STORAGE_KEY);
+        if (!raw) {
+          sites = DEFAULT_SITES.map(s => ({ ...s }));
+          saveSites();
+        } else {
+          const parsed = JSON.parse(raw);
+          sites = Array.isArray(parsed) ? parsed : DEFAULT_SITES.map(s => ({ ...s }));
+        }
+      } catch (_) {
+        sites = DEFAULT_SITES.map(s => ({ ...s }));
+      }
+    }
+
+    function saveSites() {
+      try {
+        localStorage.setItem(SITES_STORAGE_KEY, JSON.stringify(sites));
+      } catch (_) {
+        showToast('خطا در ذخیره لیست سایت‌ها', 'error');
+      }
+    }
+
+    function switchTab(tab) {
+      const sitesSec = document.getElementById('tabSites');
+      const codesSec = document.getElementById('tabCodes');
+      const btnSites = document.getElementById('tabBtnSites');
+      const btnCodes = document.getElementById('tabBtnCodes');
+
+      if (tab === 'sites') {
+        sitesSec.classList.remove('hidden');
+        codesSec.classList.add('hidden');
+        btnSites.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#10b981] text-slate-950 transition cursor-pointer';
+        btnCodes.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-[#1e293b] transition cursor-pointer';
+        renderSites();
+      } else {
+        codesSec.classList.remove('hidden');
+        sitesSec.classList.add('hidden');
+        btnCodes.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#10b981] text-slate-950 transition cursor-pointer';
+        btnSites.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-[#1e293b] transition cursor-pointer';
+        renderTable();
+      }
+    }
+
+    function renderSites() {
+      const container = document.getElementById('sitesList');
+      if (!container) return;
+
+      if (sites.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-[#0f172a] border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">
+            هیچ سایتی ثبت نشده است. برای افزودن روی «افزودن سایت» بزنید.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sites.map(site => {
+        const safeUrl = escapeHtml(site.url);
+        const safeName = escapeHtml(site.name);
+        return `
+          <div class="bg-[#0f172a] border border-slate-800 hover:border-slate-700 rounded-2xl p-5 shadow-lg shadow-black/20 flex flex-col justify-between gap-4 transition">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base font-extrabold text-white">${safeName}</h3>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openSiteModal('${escapeHtml(site.id)}')"
+                    class="px-2.5 py-1 rounded-lg bg-[#1e293b] hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+                    ویرایش
+                  </button>
+                  <button type="button" onclick="deleteSite('${escapeHtml(site.id)}')"
+                    class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition cursor-pointer">
+                    حذف
+                  </button>
+                </div>
+              </div>
+              <div class="bg-[#1e293b]/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 font-mono-ltr text-xs sm:text-sm text-emerald-300 break-all select-all">
+                ${safeUrl}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="copyText('${safeUrl}', 'لینک «${safeName}» کپی شد')"
+                class="flex-1 min-w-[120px] px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                </svg>
+                <span>کپی لینک</span>
+              </button>
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <span>باز کردن سایت</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSiteModal(id = null) {
+      editingSiteId = id;
+      const modal = document.getElementById('siteModal');
+      const title = document.getElementById('siteModalTitle');
+      const nameInput = document.getElementById('siteNameInput');
+      const urlInput = document.getElementById('siteUrlInput');
+
+      if (id) {
+        const found = sites.find(s => s.id === id);
+        if (!found) return;
+        title.textContent = 'ویرایش سایت';
+        nameInput.value = found.name;
+        urlInput.value = found.url;
+      } else {
+        title.textContent = 'افزودن سایت';
+        nameInput.value = '';
+        urlInput.value = '';
+      }
+
+      modal.classList.remove('hidden');
+      nameInput.focus();
+    }
+
+    function closeSiteModal() {
+      document.getElementById('siteModal').classList.add('hidden');
+      editingSiteId = null;
+    }
+
+    function submitSiteForm() {
+      const name = (document.getElementById('siteNameInput').value || '').trim();
+      const url = (document.getElementById('siteUrlInput').value || '').trim();
+
+      if (!name || !url) {
+        showToast('نام و آدرس سایت را وارد کنید', 'warning');
+        return;
+      }
+
+      if (editingSiteId) {
+        const idx = sites.findIndex(s => s.id === editingSiteId);
+        if (idx !== -1) {
+          sites[idx] = { ...sites[idx], name, url };
+        }
+        showToast('سایت به‌روزرسانی شد', 'success');
+      } else {
+        sites.push({
+          id: 'site-' + Date.now(),
+          name,
+          url
+        });
+        showToast('سایت جدید اضافه شد', 'success');
+      }
+
+      saveSites();
+      closeSiteModal();
+      renderSites();
+    }
+
+    function deleteSite(id) {
+      sites = sites.filter(s => s.id !== id);
+      saveSites();
+      renderSites();
+      showToast('سایت حذف شد', 'warning');
+    }
+
+    // Raw 100 VIP code strings from user CSV
+    const RAW_VIP_CODES = [
+      "VIP-8421","VIP-1934","VIP-7502","VIP-3819","VIP-6290","VIP-4057","VIP-9183","VIP-2746","VIP-5638","VIP-8094",
+      "VIP-1472","VIP-6825","VIP-3391","VIP-9740","VIP-5128","VIP-7264","VIP-2085","VIP-8653","VIP-4319","VIP-6971",
+      "VIP-1586","VIP-9024","VIP-3760","VIP-5492","VIP-8217","VIP-2903","VIP-7648","VIP-4182","VIP-6514","VIP-1269",
+      "VIP-9385","VIP-5801","VIP-3047","VIP-8736","VIP-4620","VIP-7195","VIP-2418","VIP-6053","VIP-9512","VIP-3684",
+      "VIP-8379","VIP-1704","VIP-5261","VIP-7840","VIP-4936","VIP-6328","VIP-2159","VIP-8972","VIP-3415","VIP-7061",
+      "VIP-5947","VIP-1823","VIP-9608","VIP-4475","VIP-6782","VIP-2639","VIP-8150","VIP-3906","VIP-7412","VIP-5074",
+      "VIP-1348","VIP-9251","VIP-4763","VIP-6197","VIP-2890","VIP-8504","VIP-3258","VIP-7719","VIP-5386","VIP-1612",
+      "VIP-9874","VIP-4025","VIP-6469","VIP-2307","VIP-8841","VIP-3572","VIP-7385","VIP-5609","VIP-1995","VIP-9436",
+      "VIP-4581","VIP-6894","VIP-2516","VIP-8038","VIP-3192","VIP-7564","VIP-5173","VIP-1049","VIP-9127","VIP-4852",
+      "VIP-6635","VIP-2781","VIP-8496","VIP-3718","VIP-7203","VIP-5924","VIP-1530","VIP-9662","VIP-4298","VIP-6015"
+    ];
+
+    let records = [];
+    let currentFilter = 'all';
+
+    function buildDefaultRecords() {
+      return RAW_VIP_CODES.map((code, idx) => {
+        const num = idx + 1;
+        let status = 'استفاده‌نشده';
+        let first_login = '';
+        let expires = '';
+
+        if (code === 'VIP-4057') {
+          status = 'استفاده‌شده';
+        }
+        if (code === 'VIP-4852') {
+          status = 'استفاده‌شده';
+          first_login = '2026-12-21';
+          expires = '2027-01-20';
+        }
+
+        return {
+          num,
+          code,
+          status,
+          first_login,
+          expires,
+          student: '',
+          category: '',
+          plan: '',
+          delivery_date: '',
+          notes: ''
+        };
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeCsv(val) {
+      const s = String(val ?? '');
+      if (/[",\n\r]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'bg-[#10b981] text-slate-950 border-emerald-300/40',
+        warning: 'bg-amber-400 text-slate-950 border-amber-200/40',
+        error: 'bg-rose-500 text-white border-rose-300/40'
+      };
+      toast.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-2xl transition-all duration-200 transform translate-y-2 opacity-0 text-center ${palette[type] || palette.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 220);
+      }, 2300);
+    }
+
+    function copyText(text, successMsg) {
+      if (!text) {
+        showToast('متنی برای کپی وجود ندارد', 'warning');
+        return;
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.setAttribute('readonly', '');
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (ok) {
+          showToast(successMsg || 'کپی شد', 'success');
+          return;
+        }
+      } catch (_) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg || 'کپی شد', 'success'))
+          .catch(() => showToast('خطا در کپی کردن', 'error'));
+      } else {
+        showToast('مرورگر اجازه کپی خودکار نداد', 'error');
+      }
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          records = buildDefaultRecords();
+          saveRecords();
+        } else {
+          const parsed = JSON.parse(raw);
+          records = Array.isArray(parsed) ? parsed : buildDefaultRecords();
+        }
+      } catch (_) {
+        records = buildDefaultRecords();
+      }
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (_) {
+        showToast('خطا در ذخیره در حافظه مرورگر', 'error');
+      }
+    }
+
+    function resetToDefaultCsv() {
+      records = buildDefaultRecords();
+      saveRecords();
+      renderTable();
+      showToast('لیست ۱۰۰ کد VIP به حالت اولیه بازنشانی شد', 'success');
+    }
+
+    function updateStats() {
+      const total = records.length;
+      const used = records.filter(r => r.status === 'استفاده‌شده').length;
+      const unused = total - used;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statUnused').textContent = unused;
+      document.getElementById('statUsed').textContent = used;
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      const buttons = {
+        all: document.getElementById('filterAll'),
+        unused: document.getElementById('filterUnused'),
+        used: document.getElementById('filterUsed')
+      };
+      Object.entries(buttons).forEach(([key, btn]) => {
+        if (key === filter) {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-[#10b981] text-slate-950 transition cursor-pointer';
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-[#1e293b] text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer';
+        }
+      });
+      renderTable();
+    }
+
+    function renderTable() {
+      updateStats();
+      const tbody = document.getElementById('codesTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = records.filter(r => {
+        if (currentFilter === 'unused' && r.status !== 'استفاده‌نشده') return false;
+        if (currentFilter === 'used' && r.status !== 'استفاده‌شده') return false;
+        if (query) {
+          const hay = `${r.code} ${r.student || ''} ${r.category || ''} ${r.plan || ''} ${r.notes || ''}`.toLowerCase();
+          return hay.includes(query);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(r => {
+        const isUsed = r.status === 'استفاده‌شده';
+        const safeCode = escapeHtml(r.code);
+        return `
+          <tr class="hover:bg-[#1e293b]/40 transition">
+            <td class="py-2.5 px-3 text-slate-400 font-mono-ltr text-center">${r.num}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white font-mono-ltr">${safeCode}</span>
+                <button type="button" onclick="copyText('${safeCode}', 'کد ${safeCode} کپی شد')"
+                  title="کپی کد"
+                  class="p-1.5 rounded-lg bg-[#1e293b] hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <button type="button" onclick="toggleStatus('${safeCode}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
+                  isUsed
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
+                    : 'bg-[#10b981]/15 text-[#10b981] border-[#10b981]/30 hover:bg-[#10b981]/25'
+                }">
+                ${escapeHtml(r.status)}
+              </button>
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="text" value="${escapeHtml(r.student || '')}"
+                oninput="updateField('${safeCode}', 'student', this.value)"
+                placeholder="نام شاگرد"
+                class="w-full bg-[#1e293b]/70 focus:bg-[#1e293b] border border-slate-700/80 focus:border-[#10b981] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="text" value="${escapeHtml(r.first_login || '')}"
+                oninput="updateField('${safeCode}', 'first_login', this.value)"
+                placeholder="YYYY-MM-DD"
+                class="w-full bg-[#1e293b]/70 focus:bg-[#1e293b] border border-slate-700/80 focus:border-[#10b981] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono-ltr placeholder-slate-500 outline-none" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="text" value="${escapeHtml(r.expires || '')}"
+                oninput="updateField('${safeCode}', 'expires', this.value)"
+                placeholder="YYYY-MM-DD"
+                class="w-full bg-[#1e293b]/70 focus:bg-[#1e293b] border border-slate-700/80 focus:border-[#10b981] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono-ltr placeholder-slate-500 outline-none" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="text" value="${escapeHtml(r.notes || r.plan || '')}"
+                oninput="updateField('${safeCode}', 'notes', this.value)"
+                placeholder="پلن / توضیحات..."
+                class="w-full bg-[#1e293b]/70 focus:bg-[#1e293b] border border-slate-700/80 focus:border-[#10b981] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none" />
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" onclick="deleteCode('${safeCode}')"
+                title="حذف کد"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition cursor-pointer">
+                حذف
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteCode(code) {
+      records = records.filter(r => r.code !== code);
+      saveRecords();
+      renderTable();
+      showToast(`کد ${code} حذف شد`, 'warning');
+    }
+
+    function toggleStatus(code) {
+      const rec = records.find(r => r.code === code);
+      if (!rec) return;
+      rec.status = rec.status === 'استفاده‌شده' ? 'استفاده‌نشده' : 'استفاده‌شده';
+      if (rec.status === 'استفاده‌شده' && !rec.first_login) {
+        rec.first_login = new Date().toISOString().slice(0, 10);
+      }
+      saveRecords();
+      renderTable();
+      showToast(`وضعیت ${code} به «${rec.status}» تغییر یافت`, 'success');
+    }
+
+    function updateField(code, field, value) {
+      const rec = records.find(r => r.code === code);
+      if (!rec) return;
+      rec[field] = value;
+      saveRecords();
+    }
+
+    function openAddModal() {
+      document.getElementById('addModal').classList.remove('hidden');
+      document.getElementById('newCodeInput').focus();
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.add('hidden');
+    }
+
+    function submitNewCode() {
+      const codeInput = document.getElementById('newCodeInput');
+      const code = (codeInput.value || '').trim().toUpperCase();
+      if (!code) {
+        showToast('لطفاً کد VIP را وارد کنید', 'warning');
+        return;
+      }
+      if (records.some(r => r.code.toUpperCase() === code)) {
+        showToast('این کد قبلاً در لیست وجود دارد', 'warning');
+        return;
+      }
+
+      const maxNum = records.reduce((max, r) => Math.max(max, Number(r.num) || 0), 0);
+      records.push({
+        num: maxNum + 1,
+        code,
+        status: 'استفاده‌نشده',
+        first_login: '',
+        expires: '',
+        student: (document.getElementById('newStudentInput').value || '').trim(),
+        category: (document.getElementById('newCategoryInput').value || '').trim(),
+        plan: (document.getElementById('newPlanInput').value || '').trim(),
+        delivery_date: '',
+        notes: (document.getElementById('newNotesInput').value || '').trim()
+      });
+
+      codeInput.value = '';
+      document.getElementById('newStudentInput').value = '';
+      document.getElementById('newCategoryInput').value = '';
+      document.getElementById('newPlanInput').value = '';
+      document.getElementById('newNotesInput').value = '';
+
+      saveRecords();
+      closeAddModal();
+      renderTable();
+      showToast(`کد ${code} اضافه شد`, 'success');
+    }
+
+    function buildCsvString() {
+      const header = 'شماره,کد,وضعیت,تاریخ اولین ورود,تاریخ انقضا,نام شاگرد,دسته,پلن,تاریخ تحویل کد,توضیحات';
+      const rows = records.map(r => [
+        escapeCsv(r.num),
+        escapeCsv(r.code),
+        escapeCsv(r.status),
+        escapeCsv(r.first_login),
+        escapeCsv(r.expires),
+        escapeCsv(r.student),
+        escapeCsv(r.category),
+        escapeCsv(r.plan),
+        escapeCsv(r.delivery_date),
+        escapeCsv(r.notes)
+      ].join(','));
+      return [header, ...rows].join('\n');
+    }
+
+    function copyUpdatedCsv() {
+      copyText(buildCsvString(), 'CSV به‌روزشده کپی شد');
+    }
+
+    function downloadCsv() {
+      try {
+        const csv = '\uFEFF' + buildCsvString();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'coach-vip-codes.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('فایل coach-vip-codes.csv دانلود شد', 'success');
+      } catch (_) {
+        showToast('خطا در دانلود CSV', 'error');
+      }
+    }
+
+    function copyUnusedCodes() {
+      const unused = records.filter(r => r.status === 'استفاده‌نشده').map(r => r.code);
+      if (unused.length === 0) {
+        showToast('هیچ کد استفاده‌نشده‌ای باقی نمانده است', 'warning');
+        return;
+      }
+      copyText(unused.join('\n'), `${unused.length} کد استفاده‌نشده کپی شد`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSites();
+      loadRecords();
+      renderSites();
+      renderTable();
+    });
+  </script>
+</body>
+</html>
